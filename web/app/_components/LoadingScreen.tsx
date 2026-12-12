@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Check, Logo } from "./icons";
 
-// /api/check は進み具合を返さないので、各段階の所要時間の目安で表示を進める
-const STEPS = [
-  { title: "質問を英語の検索語にする", sub: "PubMed で探せる言葉に置きかえ中…", until: 3 },
-  { title: "PubMed で論文を探す", sub: "レビューやメタ分析を優先して探し中…", until: 6 },
-  { title: "根拠の強さを判定する", sub: "あなたの予算と優先度に合わせて考え中…", until: Infinity },
+const ESTIMATED_STEPS = [
+  { title: "質問を英語の検索語にする", sub: "PubMed で探せる言葉に置きかえ中…", untilSeconds: 3 },
+  { title: "PubMed で論文を探す", sub: "レビューやメタ分析を優先して探し中…", untilSeconds: 6 },
+  { title: "根拠の強さを判定する", sub: "あなたの予算と優先度に合わせて考え中…", untilSeconds: Infinity },
 ];
 const EXPECTED_SECONDS = 15;
 
@@ -16,7 +15,7 @@ export function LoadingScreen({ question }: { question: string }) {
     const id = setInterval(() => setElapsed((Date.now() - start) / 1000), 200);
     return () => clearInterval(id);
   }, []);
-  const current = STEPS.findIndex((s) => elapsed < s.until);
+  const current = ESTIMATED_STEPS.findIndex((s) => elapsed < s.untilSeconds);
   const progress = Math.min(92, (elapsed / EXPECTED_SECONDS) * 92);
 
   return (
@@ -31,7 +30,7 @@ export function LoadingScreen({ question }: { question: string }) {
       <h1 className="loading-title">論文を読んでいます</h1>
       <p className="muted">10秒ほどかかります。適当なことは言わないので、少しだけ待ってね。</p>
       <ol className="steps">
-        {STEPS.map((s, i) => (
+        {ESTIMATED_STEPS.map((s, i) => (
           <li key={s.title} className="step">
             <span className={i < current ? "step-dot done" : "step-dot"}>{i < current && <Check />}</span>
             <span className="step-text">

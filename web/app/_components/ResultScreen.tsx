@@ -1,14 +1,7 @@
 import { useState } from "react";
 import type { CheckResult, Profile } from "@/lib/types";
 import { ChevronDown, ChevronLeft } from "./icons";
-import { BUDGET_LABEL, GRADE, KIND_LABEL, METER } from "./labels";
-
-// 1行1項目が基本。古い形式の文章で届いたときは文で区切る
-function adviceItems(advice: string): string[] {
-  const lines = advice.split("\n").map((l) => l.replace(/^\s*(\d+[.．、)]|[・•-])\s*/, "").trim()).filter(Boolean);
-  if (lines.length > 1) return lines;
-  return advice.split(/(?<=。)/).map((s) => s.trim()).filter(Boolean);
-}
+import { BUDGET_LABEL, GRADE, KIND_LABEL, STRENGTH_METER } from "./labels";
 
 type Props = {
   question: string;
@@ -20,7 +13,7 @@ type Props = {
 export function ResultScreen({ question, result, profile, onBack }: Props) {
   const [open, setOpen] = useState(true);
   const grade = GRADE[result.grade];
-  const at = METER.indexOf(result.grade);
+  const at = result.grade === "negative" ? -1 : STRENGTH_METER.indexOf(result.grade);
   const refs = result.references;
 
   return (
@@ -45,7 +38,7 @@ export function ResultScreen({ question, result, profile, onBack }: Props) {
         </div>
         <div className="grade-meter" aria-hidden="true">
           <div className="grade-scale">
-            {METER.map((g, i) => (
+            {STRENGTH_METER.map((g, i) => (
               <div key={g} className="grade-seg">
                 <div className={at >= 0 && i <= at ? "seg-bar on" : "seg-bar"} />
                 <span className={i === at ? "seg-label on" : "seg-label"}>{GRADE[g].word}</span>
@@ -76,7 +69,7 @@ export function ResultScreen({ question, result, profile, onBack }: Props) {
           </div>
         )}
         <ol className="advice-list">
-          {adviceItems(result.advice_for_you).map((item, i) => (
+          {result.advice_for_you.split("\n").map((item, i) => (
             <li key={i} className="advice-item">
               <span className="advice-num">{i + 1}</span>
               <span className="advice-text">{item}</span>

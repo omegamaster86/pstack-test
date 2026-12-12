@@ -14,8 +14,7 @@ type View =
   | { kind: "loading"; question: string }
   | { kind: "result"; question: string; result: CheckResult };
 
-// null は「まだ一度も保存していない」
-function loadProfile(): Profile | null {
+function loadSavedProfile(): Profile | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? { ...DEFAULT_PROFILE, ...JSON.parse(raw) } : null;
@@ -25,12 +24,12 @@ function loadProfile(): Profile | null {
 }
 
 export default function Home() {
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [savedProfile, setSavedProfile] = useState<Profile | null>(null);
   const [question, setQuestion] = useState("");
   const [view, setView] = useState<View>({ kind: "top", error: null });
 
   useEffect(() => {
-    setProfile(loadProfile());
+    setSavedProfile(loadSavedProfile());
   }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -38,7 +37,7 @@ export default function Home() {
 
   const saveProfile = (p: Profile) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
-    setProfile(p);
+    setSavedProfile(p);
     setView({ kind: "top", error: null });
   };
 
@@ -49,7 +48,7 @@ export default function Home() {
       const res = await fetch("/api/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, profile: profile ?? DEFAULT_PROFILE }),
+        body: JSON.stringify({ question: q, profile: savedProfile ?? DEFAULT_PROFILE }),
       });
       const body = await res.json();
       setView(
@@ -69,14 +68,14 @@ export default function Home() {
           question={question}
           onQuestionChange={setQuestion}
           onSubmit={check}
-          hasProfile={profile !== null}
+          hasProfile={savedProfile !== null}
           onOpenProfile={() => setView({ kind: "profile" })}
           error={view.error}
         />
       )}
       {view.kind === "profile" && (
         <ProfileFlow
-          initial={profile ?? DEFAULT_PROFILE}
+          initial={savedProfile ?? DEFAULT_PROFILE}
           onSave={saveProfile}
           onClose={() => setView({ kind: "top", error: null })}
         />
@@ -86,7 +85,7 @@ export default function Home() {
         <ResultScreen
           question={view.question}
           result={view.result}
-          profile={profile}
+          profile={savedProfile}
           onBack={() => {
             setQuestion("");
             setView({ kind: "top", error: null });

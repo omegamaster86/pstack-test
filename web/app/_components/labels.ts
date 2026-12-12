@@ -14,8 +14,7 @@ export const GRADE: Record<CheckResult["grade"], { word: string; caption: string
   none: { word: "ほぼなし", caption: "人での、しっかりした研究が見つからない" },
   negative: { word: "否定的", caption: "まとめ研究で、効果が否定されている" },
 };
-// メーターは「弱い→強い」の3段階。否定的は弱さではなく反対の根拠なので、別枠で出す
-export const METER: CheckResult["grade"][] = ["none", "limited", "strong"];
+export const STRENGTH_METER: Exclude<CheckResult["grade"], "negative">[] = ["none", "limited", "strong"];
 
 export const KIND_LABEL: Record<PaperKind, string> = {
   "meta-analysis": "メタ分析",

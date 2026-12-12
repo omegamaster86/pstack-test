@@ -10,9 +10,8 @@ export type Profile = {
 export type CheckResult = {
   grade: "strong" | "limited" | "none" | "negative";
   summary: string;
-  // 落としどころ。1行に1項目（改行区切り）
+  // 型は要件定義書 8章で固定。項目は改行で区切る
   advice_for_you: string;
-  // kind は要件定義書の型に足した任意項目（画面で論文の種類を出すため）
   references: { title: string; url: string; year?: string; kind?: PaperKind }[];
 };
 
