@@ -1,12 +1,3 @@
-// 要件定義書 8章の型をそのまま使う
-export type Profile = {
-  budget: "low" | "mid" | "high";
-  goal: string;
-  priority: "low" | "mid" | "high";
-  concerns: string[];
-  avoid: string;
-};
-
 export type CheckResult = {
   grade: "strong" | "limited" | "none" | "negative";
   summary: string;

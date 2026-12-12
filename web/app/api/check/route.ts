@@ -2,18 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { gradeEvidence, toSearchQuery } from "@/lib/claude";
 import { searchPubMed } from "@/lib/pubmed";
+import { Profile } from "@/lib/profile";
 import type { CheckResult } from "@/lib/types";
 
-const Level = z.enum(["low", "mid", "high"]);
 const Body = z.object({
   question: z.string().trim().min(1).max(500),
-  profile: z.object({
-    budget: Level,
-    goal: z.string().max(200),
-    priority: Level,
-    concerns: z.array(z.string().max(50)).max(20),
-    avoid: z.string().max(200),
-  }),
+  profile: Profile,
 });
 
 const NOT_FOUND: CheckResult = {
