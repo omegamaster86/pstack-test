@@ -59,6 +59,28 @@
 
 更新後は差分を確認し、PR でマージしてください。CI がスキルの frontmatter を検証します。
 
+## 画面の動作確認（Playwright CLI）
+
+ブラウザでの動作確認には [Playwright CLI](https://github.com/microsoft/playwright-cli)（`@playwright/cli`）を使います。CLI は `web/` の devDependency に入っていて、エージェント向けのスキルは [.claude/skills/playwright-cli/](./.claude/skills/playwright-cli/SKILL.md) にあります。
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+別のターミナルで、次のように操作します。
+
+```bash
+cd web
+npx playwright-cli open http://localhost:3000
+```
+
+- エージェントには「playwright-cli スキルで動作確認して」と頼めば、スキルの手順どおりに操作します。
+- API の応答の差し替え（モック）は `npx playwright-cli route` で行えます。詳しくはスキルの `references/request-mocking.md` を見てください。
+- スナップショットやログは `.playwright-cli/` に出力されます。認証情報が含まれることがあるので、`.gitignore` で除外しています。
+- スキルを CLI の新しいバージョンに合わせるときは、CLI を上げたあとにリポジトリのルートで `web/node_modules/.bin/playwright-cli install --skills` を実行し、差分を PR にしてください。
+
 ## ブランチと PR（概要）
 
 - `main` は保護されている想定です（リポジトリ設定は管理者が行います）。
