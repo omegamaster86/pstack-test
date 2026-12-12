@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ホントノ",
-  description: "その健康情報、ほんと？に論文の根拠で答えるアプリ",
+  title: "ホントノ。｜健康情報を論文で確かめる",
+  description: "気になる健康情報を論文の根拠で確かめ、あなたに合った現実的な答えを返します。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
