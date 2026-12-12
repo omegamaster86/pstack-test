@@ -58,8 +58,8 @@
 
 - フロントとAPI：**Next.js（App Router）**の1つのアプリにまとめる
 - API Route：`POST /api/check`（入力：質問とプロフィール、出力：F4のJSON）
-- 外部API：PubMed E-utilities（`esearch` と `efetch`）、Claude API（モデルは `claude-sonnet-5-5`）
-- 秘密情報：`ANTHROPIC_API_KEY` は `.env.local` に置き、コミットしない
+- 外部API：PubMed E-utilities（`esearch` と `efetch`）
+- Claude：ローカルの Claude Code（`claude -p`）を子プロセスで呼び、ログイン済みのサブスクリプションを使う（モデルは `sonnet`）。API キーは使わない。ローカルで動かす前提のため、公開して他の人に使わせない
 
 ## 8. 4人の役割分担（30分）
 
