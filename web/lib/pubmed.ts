@@ -1,4 +1,4 @@
-import type { Paper } from "./types";
+import type { Paper, PaperKind } from "./types";
 
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 const MAX_PAPERS = 5;
@@ -32,6 +32,14 @@ function decodeXml(text: string): string {
     .trim();
 }
 
+function paperKind(xml: string): PaperKind {
+  const types = [...xml.matchAll(/<PublicationType[^>]*>([^<]+)<\/PublicationType>/g)].map(([, t]) => t);
+  if (types.includes("Meta-Analysis")) return "meta-analysis";
+  if (types.includes("Systematic Review")) return "systematic-review";
+  if (types.includes("Review")) return "review";
+  return "study";
+}
+
 function parseArticle(xml: string): Paper | null {
   const pmid = xml.match(/<PMID[^>]*>(\d+)<\/PMID>/)?.[1];
   const title = xml.match(/<ArticleTitle[^>]*>([\s\S]*?)<\/ArticleTitle>/)?.[1];
@@ -50,6 +58,7 @@ function parseArticle(xml: string): Paper | null {
     pmid,
     title: decodeXml(title),
     year,
+    kind: paperKind(xml),
     abstract,
     url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
   };

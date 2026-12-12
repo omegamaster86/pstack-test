@@ -10,7 +10,7 @@ const SearchQuery = z.object({ query: z.string() });
 const Grading = z.object({
   grade: z.enum(["strong", "limited", "none", "negative"]),
   summary: z.string(),
-  advice_for_you: z.string(),
+  advice_items: z.array(z.string()),
   used_pmids: z.array(z.string()),
 });
 
@@ -56,7 +56,7 @@ const GRADING_SYSTEM = `あなたは食と健康の情報を論文の根拠で�
   - none: 該当する論文がない、または動物実験・試験管内の研究だけ
   - negative: レビュー論文で効果が否定されている
 - summary: 質問への一言の結論（1〜2文）
-- advice_for_you: ユーザーのプロフィール（予算・優先度・気になるテーマ・苦手なもの）を踏まえた現実的な落としどころ（2〜4文）。予算が低い人には無理のない選択肢を示す
+- advice_items: ユーザーのプロフィール（予算・優先度・気になるテーマ・苦手なもの）を踏まえた現実的な落としどころを、1〜3個の具体的な行動に分けて書く。各項目は1文で、番号は付けない。予算が低い人には無理のない選択肢を示す
 - used_pmids: 結論の根拠にした論文の PMID（与えられたものだけ。質問と関係ない論文は含めない）
 
 守ること:
@@ -98,9 +98,9 @@ export async function gradeEvidence(
   return {
     grade: g.grade,
     summary: g.summary,
-    advice_for_you: g.advice_for_you,
+    advice_for_you: g.advice_items.join("\n"),
     references: papers
       .filter((p) => g.used_pmids.includes(p.pmid))
-      .map(({ title, url, year }) => ({ title, url, year })),
+      .map(({ title, url, year, kind }) => ({ title, url, year, kind })),
   };
 }
