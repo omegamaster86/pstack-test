@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CheckResult, Profile } from "@/lib/types";
+import { z } from "zod";
+import { Budget, BUDGET_LABEL, Care, CARE_LABEL, type Profile } from "@/lib/profile";
+import type { CheckResult } from "@/lib/types";
 
 const STORAGE_KEY = "hontono.profile";
 const CONCERNS = ["農薬", "添加物", "糖質", "脂質", "塩分", "カフェイン", "アルコール"];
-const LEVELS = [
-  { value: "low", label: "低" },
-  { value: "mid", label: "中" },
-  { value: "high", label: "高" },
-] as const;
 const GRADE_LABEL: Record<CheckResult["grade"], string> = {
   strong: "根拠：強い",
   limited: "根拠：限定的",
@@ -19,10 +16,20 @@ const GRADE_LABEL: Record<CheckResult["grade"], string> = {
 const DEMO_QUESTIONS = ["有機野菜は普通の野菜より体にいい？", "加工肉は体に悪い？", "アルカリ水で若返る？"];
 const DEFAULT_PROFILE: Profile = { budget: "mid", goal: "若さの維持", priority: "mid", concerns: [], avoid: "" };
 
+const SavedProfile = z
+  .object({
+    budget: Budget.catch(DEFAULT_PROFILE.budget),
+    goal: z.string().catch(DEFAULT_PROFILE.goal),
+    priority: Care.catch(DEFAULT_PROFILE.priority),
+    concerns: z.array(z.string()).catch(DEFAULT_PROFILE.concerns),
+    avoid: z.string().catch(DEFAULT_PROFILE.avoid),
+  })
+  .catch(DEFAULT_PROFILE);
+
 function loadProfile(): Profile {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...DEFAULT_PROFILE, ...JSON.parse(raw) } : DEFAULT_PROFILE;
+    return raw ? SavedProfile.parse(JSON.parse(raw)) : DEFAULT_PROFILE;
   } catch {
     return DEFAULT_PROFILE;
   }
@@ -85,9 +92,15 @@ export default function Home() {
         <h2>プロフィール</h2>
         <form onSubmit={saveProfile}>
           <label>
-            予算
-            <select value={profile.budget} onChange={(e) => update({ budget: e.target.value as Profile["budget"] })}>
-              {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+            予算感
+            <select
+              value={profile.budget}
+              onChange={(e) => {
+                const r = Budget.safeParse(e.target.value);
+                if (r.success) update({ budget: r.data });
+              }}
+            >
+              {Budget.options.map((v) => <option key={v} value={v}>{BUDGET_LABEL[v]}</option>)}
             </select>
           </label>
           <label>
@@ -95,9 +108,15 @@ export default function Home() {
             <input type="text" value={profile.goal} placeholder="例：若さの維持" onChange={(e) => update({ goal: e.target.value })} />
           </label>
           <label>
-            優先度
-            <select value={profile.priority} onChange={(e) => update({ priority: e.target.value as Profile["priority"] })}>
-              {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+            こだわり度
+            <select
+              value={profile.priority}
+              onChange={(e) => {
+                const r = Care.safeParse(e.target.value);
+                if (r.success) update({ priority: r.data });
+              }}
+            >
+              {Care.options.map((v) => <option key={v} value={v}>{CARE_LABEL[v]}</option>)}
             </select>
           </label>
           <fieldset>

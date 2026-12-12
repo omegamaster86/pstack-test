@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import type { CheckResult, Paper, Profile } from "./types";
+import { BUDGET_LABEL, CARE_LABEL, type Profile } from "./profile";
+import type { CheckResult, Paper } from "./types";
 
 const MODEL = "claude-sonnet-5-5";
 
@@ -56,7 +57,7 @@ const GRADING_SYSTEM = `あなたは食と健康の情報を論文の根拠で�
   - none: 該当する論文がない、または動物実験・試験管内の研究だけ
   - negative: レビュー論文で効果が否定されている
 - summary: 質問への一言の結論（1〜2文）
-- advice_for_you: ユーザーのプロフィール（予算・優先度・気になるテーマ・苦手なもの）を踏まえた現実的な落としどころ（2〜4文）。予算が低い人には無理のない選択肢を示す
+- advice_for_you: ユーザーのプロフィール（予算感・こだわり度・気になるテーマ・苦手なもの）を踏まえた現実的な落としどころ（2〜4文）。予算が低い人には無理のない選択肢を示す
 - used_pmids: 結論の根拠にした論文の PMID（与えられたものだけ。質問と関係ない論文は含めない）
 
 守ること:
@@ -64,13 +65,11 @@ const GRADING_SYSTEM = `あなたは食と健康の情報を論文の根拠で�
 - 要旨に書かれていないことを推測で補わない。質問に答える論文がなければ grade は none にし、根拠が見つからなかったと書く
 - 医療上の助言はしない`;
 
-const LEVEL = { low: "低", mid: "中", high: "高" } as const;
-
 function formatProfile(p: Profile): string {
   return [
-    `予算: ${LEVEL[p.budget]}`,
+    `予算感: ${BUDGET_LABEL[p.budget]}`,
     `健康目標: ${p.goal || "（未入力）"}`,
-    `優先度: ${LEVEL[p.priority]}`,
+    `こだわり度: ${CARE_LABEL[p.priority]}`,
     `気になるテーマ: ${p.concerns.join("、") || "（なし）"}`,
     `苦手なもの・アレルギー: ${p.avoid || "（なし）"}`,
   ].join("\n");
