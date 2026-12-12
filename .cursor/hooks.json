@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "workspaceOpen": [
+      {
+        "command": "./scripts/cursor-workspace-open-plugins.sh"
+      }
+    ]
+  }
+}

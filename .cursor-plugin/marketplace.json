@@ -1,0 +1,17 @@
+{
+  "name": "pstack-test",
+  "owner": {
+    "name": "omegamaster86"
+  },
+  "metadata": {
+    "description": "Team development repository with vendored pstack for Cursor.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "vendor/pstack",
+      "description": "Vendored pstack from cursor/plugins (see vendor/pstack/UPSTREAM.md)."
+    }
+  ]
+}
