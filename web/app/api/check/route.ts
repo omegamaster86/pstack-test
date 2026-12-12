@@ -19,7 +19,8 @@ const Body = z.object({
 const NOT_FOUND: CheckResult = {
   grade: "none",
   summary: "この質問に答える論文は見つかりませんでした。根拠が見つからなかったため、判断は保留です。",
-  advice_for_you: "根拠がない情報のために出費や我慢を増やす必要はありません。気になる場合は質問の言い方を変えて調べ直してください。",
+  advice_for_you:
+    "根拠がない情報のために、出費や我慢を増やす必要はありません。\n気になる場合は、質問の言い方を変えて調べ直してください。",
   references: [],
 };
 
