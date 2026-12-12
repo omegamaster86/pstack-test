@@ -1,0 +1,21 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pstack-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate vendored pstack skill frontmatter
+        run: node scripts/validate-pstack-skills.mjs
+      - name: Verify Cursor plugin manifest exists
+        run: test -f vendor/pstack/.cursor-plugin/plugin.json
+      - name: Verify workspace hook script is executable
+        run: test -x scripts/cursor-workspace-open-plugins.sh

@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+*.swp
+*.swo
+*~
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies / build (将来用)
+node_modules/
+dist/
+build/
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
