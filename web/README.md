@@ -4,14 +4,16 @@
 
 ## 動かし方
 
+Claude の呼び出しには API キーではなく、ローカルの Claude Code（`claude` コマンド）にログインしているサブスクリプションを使います。ローカルで動かす前提です。
+
 ```bash
+claude auth status   # "loggedIn": true でなければ claude auth login
 cd web
 npm install
-cp .env.example .env.local   # ANTHROPIC_API_KEY を書き込む
 npm run dev
 ```
 
-http://localhost:3000 を開き、プロフィールを保存してから質問します。
+http://localhost:3000 を開き、プロフィールを保存してから質問します。`npm run dev` は `claude` が PATH にあるシェルから起動してください。
 
 ## 構成
 
@@ -19,7 +21,7 @@ http://localhost:3000 を開き、プロフィールを保存してから質問�
 | --- | --- |
 | `lib/types.ts` | `Profile` と `CheckResult`（要件定義書 8章のまま）、`Paper` |
 | `lib/pubmed.ts` | F3：E-utilities の `esearch` と `efetch`。レビューとメタ分析を優先して上位5件の要旨を取る |
-| `lib/claude.ts` | F3・F4：質問を英語の検索語にし、要旨とプロフィールから格付けと回答を作る（`claude-sonnet-5-5`） |
+| `lib/claude.ts` | F3・F4：質問を英語の検索語にし、要旨とプロフィールから格付けと回答を作る。`claude -p` を子プロセスで起動し、`--json-schema` で JSON を受け取る（モデルは `sonnet`） |
 | `app/api/check/route.ts` | F4：`POST /api/check`。入力を検証し、検索と格付けをつなぐ |
 | `app/page.tsx` | F1・F2・F5：プロフィール（localStorage）、質問、結果、免責表示 |
 

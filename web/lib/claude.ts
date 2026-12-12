@@ -1,9 +1,14 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { spawn } from "node:child_process";
+import { tmpdir } from "node:os";
 import { z } from "zod";
 import type { CheckResult, Paper, Profile } from "./types";
 
-const MODEL = "claude-sonnet-5-5";
+const CliResult = z.object({
+  type: z.literal("result"),
+  is_error: z.boolean(),
+  result: z.string().optional(),
+  structured_output: z.unknown().optional(),
+});
 
 const SearchQuery = z.object({ query: z.string() });
 
@@ -18,20 +23,47 @@ async function ask<T extends z.ZodType>(
   schema: T,
   system: string,
   user: string,
-  maxTokens: number,
   effort: "low" | "medium",
 ): Promise<z.infer<T>> {
-  // キー未設定でもビルドできるよう、リクエスト時にクライアントを作る
-  const res = await new Anthropic().messages.parse({
-    model: MODEL,
-    max_tokens: maxTokens,
-    output_config: { effort, format: zodOutputFormat(schema) },
-    system,
-    messages: [{ role: "user", content: user }],
+  // ANTHROPIC_API_KEY があると CLI はサブスクリプションのログインより API キーを優先するので外す
+  const env = { ...process.env };
+  delete env.ANTHROPIC_API_KEY;
+  const child = spawn(
+    "claude",
+    [
+      "-p",
+      "--output-format", "json",
+      "--model", "sonnet",
+      "--effort", effort,
+      "--tools", "",
+      "--no-session-persistence",
+      "--strict-mcp-config",
+      "--setting-sources", "",
+      "--system-prompt", system,
+      "--json-schema", JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" })),
+    ],
+    { cwd: tmpdir(), env, timeout: 120_000 },
+  );
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (chunk) => (stdout += chunk));
+  child.stderr.on("data", (chunk) => (stderr += chunk));
+  // CLI が入力を読む前に終了すると EPIPE が出てサーバーごと落ちるので無視する。失敗の理由は終了時の出力で拾う
+  child.stdin.on("error", () => {});
+  child.stdin.end(user);
+  const code = await new Promise<number | NodeJS.Signals | null>((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", (exitCode, signal) => resolve(exitCode ?? signal));
   });
-  if (res.stop_reason === "refusal") throw new Error("Claude declined to answer");
-  if (res.parsed_output == null) throw new Error(`Claude returned no JSON (stop_reason: ${res.stop_reason})`);
-  return res.parsed_output;
+
+  let out: z.infer<typeof CliResult>;
+  try {
+    out = CliResult.parse(JSON.parse(stdout));
+  } catch {
+    throw new Error(`claude CLI failed (exit ${code}): ${stderr.trim() || stdout.trim()}`);
+  }
+  if (out.is_error) throw new Error(`claude CLI returned an error: ${out.result ?? stderr.trim()}`);
+  return schema.parse(out.structured_output);
 }
 
 export async function toSearchQuery(question: string): Promise<string> {
@@ -41,7 +73,6 @@ export async function toSearchQuery(question: string): Promise<string> {
       'Wrap multi-word concepts in double quotes (e.g. "alkaline water") and join concepts with AND/OR. ' +
       'Example: "processed meat" AND (cancer OR mortality). No field tags, no publication-type filters.',
     question,
-    2000,
     "low",
   );
   return query;
@@ -91,10 +122,8 @@ export async function gradeEvidence(
     Grading,
     GRADING_SYSTEM,
     `質問: ${question}\n\nプロフィール:\n${formatProfile(profile)}\n\n論文の要旨:\n\n${formatPapers(papers)}`,
-    16000,
     "medium",
   );
-  // リンクはモデルに書かせず、取得済みの論文のうち根拠にしたものから組み立てる
   return {
     grade: g.grade,
     summary: g.summary,
