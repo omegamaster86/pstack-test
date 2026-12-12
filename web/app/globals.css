@@ -233,3 +233,4 @@ button { font: inherit; cursor: pointer; border: none; }
 .refs .year { color: var(--muted); font-size: 0.8rem; }
 
 .error { color: #b42318; background: #fef3f2; border-color: #fecdca; }
+.demo-note { margin-top: 10px !important; font-size: 0.8rem; color: var(--muted); padding: 8px 12px; border-radius: 10px; background: #f3f6f4; border: 1px dashed var(--line); }

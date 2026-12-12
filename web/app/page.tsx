@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DEMO_QUESTIONS } from "@/lib/demo";
 import type { CheckResult, Profile } from "@/lib/types";
 
 const STORAGE_KEY = "hontono.profile";
@@ -16,7 +17,6 @@ const GRADE_LABEL: Record<CheckResult["grade"], string> = {
   none: "根拠：ほぼなし",
   negative: "根拠：否定的",
 };
-const DEMO_QUESTIONS = ["有機野菜は普通の野菜より体にいい？", "加工肉は体に悪い？", "アルカリ水で若返る？"];
 const DEFAULT_PROFILE: Profile = { budget: "mid", goal: "若さの維持", priority: "mid", concerns: [], avoid: "" };
 
 function loadProfile(): Profile {
@@ -31,7 +31,7 @@ function loadProfile(): Profile {
 type Status =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "done"; result: CheckResult }
+  | { kind: "done"; result: CheckResult & { demo?: boolean } }
   | { kind: "error"; message: string };
 
 export default function Home() {
@@ -164,6 +164,9 @@ export default function Home() {
         <section className="result">
           <h2><span className="step">3</span>結果</h2>
           <p><span className={`badge grade-${status.result.grade}`}>{GRADE_LABEL[status.result.grade]}</span></p>
+          {status.result.demo && (
+            <p className="demo-note">デモ回答：API キーが未設定のため、あらかじめ用意した回答を表示しています（プロフィールには合わせていません）。</p>
+          )}
           <h3>結論</h3>
           <p>{status.result.summary}</p>
           <h3>あなたの場合の落としどころ</h3>

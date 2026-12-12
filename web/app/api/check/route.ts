@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { gradeEvidence, toSearchQuery } from "@/lib/claude";
+import { findDemoAnswer } from "@/lib/demo";
 import { searchPubMed } from "@/lib/pubmed";
 import type { CheckResult } from "@/lib/types";
 
@@ -29,6 +30,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "入力が正しくありません" }, { status: 400 });
   }
   const { question, profile } = parsed.data;
+  // API キーがないときは、デモ用の質問にだけ用意済みの回答を返す（料金がかからない）
+  if (!process.env.ANTHROPIC_API_KEY) {
+    const demo = findDemoAnswer(question);
+    if (demo) return NextResponse.json({ ...demo, demo: true });
+    return NextResponse.json(
+      { error: "API キーが未設定のため、いまは「例」のデモ質問だけ使えます。" },
+      { status: 503 },
+    );
+  }
   try {
     const query = await toSearchQuery(question);
     const papers = await searchPubMed(query);
